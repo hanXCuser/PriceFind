@@ -1,0 +1,73 @@
+/**
+ * Run all scrapers first, then archive the resulting current prices to history.
+ * This is useful when you want OCR/parsing to finish first and only then snapshot prices.
+ */
+import { archiveCurrentPrices } from '../archive-and-rescrape';
+import { runIntermartScrape, runSuperUScrape, runWinnersScrape } from './run-helpers';
+async function runAllScrapers() {
+    console.log('Running all scrapers...\n');
+    const scrapers = [
+        { name: 'Intermart', runner: runIntermartScrape },
+        { name: 'Super U', runner: runSuperUScrape },
+        { name: 'Winners', runner: runWinnersScrape },
+    ];
+    const results = { successful: [], failed: [] };
+    for (const scraper of scrapers) {
+        try {
+            console.log(`\nRunning ${scraper.name} scraper...`);
+            const summary = await scraper.runner();
+            console.log(`${scraper.name} completed successfully`);
+            results.successful.push(summary);
+        }
+        catch (error) {
+            const message = error?.message || String(error);
+            console.error(`${scraper.name} failed:`, message);
+            results.failed.push({ name: scraper.name, error: message });
+        }
+    }
+    return results;
+}
+async function main() {
+    console.log('Starting OCR/scrape then archive process...\n');
+    console.log('-'.repeat(60));
+    console.log('STEP 1: Run all scrapers (OCR/parsing first)');
+    console.log('-'.repeat(60) + '\n');
+    const results = await runAllScrapers();
+    console.log('\n' + '-'.repeat(60));
+    console.log('STEP 2: Archive current prices to history (after scrape)');
+    console.log('-'.repeat(60) + '\n');
+    try {
+        const archived = await archiveCurrentPrices();
+        console.log(`Archived ${archived} price records to history`);
+    }
+    catch (error) {
+        console.error('Failed to archive prices:', error);
+    }
+    console.log('\n' + '-'.repeat(60));
+    console.log('SUMMARY');
+    console.log('-'.repeat(60));
+    console.log(`Successful: ${results.successful.length}`);
+    results.successful.forEach(summary => {
+        console.log(`   - ${summary.retailer}: ${summary.productsCreated} products / ${summary.dealsCreated} deals`);
+        if (summary.extra) {
+            Object.entries(summary.extra).forEach(([key, value]) => {
+                console.log(`       ${key}: ${value}`);
+            });
+        }
+        if (summary.errors.length) {
+            console.log(`       Errors: ${summary.errors.join('; ')}`);
+        }
+    });
+    if (results.failed.length > 0) {
+        console.log(`\nFailed: ${results.failed.length}`);
+        results.failed.forEach(item => console.log(`   - ${item.name}: ${item.error}`));
+    }
+    console.log('\nProcess complete!');
+}
+main()
+    .then(() => process.exit(0))
+    .catch((error) => {
+    console.error('\nFatal error:', error);
+    process.exit(1);
+});
+//# sourceMappingURL=run-all-post-history.js.map

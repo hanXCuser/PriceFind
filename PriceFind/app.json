@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "PriceFind",
+    "slug": "pricefind",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "hanfyp",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.hania.hanfyp"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ],
+      "package": "com.hania.hanfyp"
+    },
+    "web": {
+      "output": "static"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow PriceFind to access your location to show nearby supermarkets and map results."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "1b8e7ca6-1eda-4323-af63-90ecab059931"
+      }
+    }
+  }
+}

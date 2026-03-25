@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "extra": {
+      "eas": {
+        "projectId": "1511bc67-4caa-4832-8c6a-92942797fe36"
+      }
+    },
+    "android": {
+      "package": "com.hanhan25.pricefindbackend"
+    }
+  }
+}
